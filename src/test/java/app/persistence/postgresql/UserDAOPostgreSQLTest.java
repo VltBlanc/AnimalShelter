@@ -10,10 +10,14 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
@@ -32,8 +36,8 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  *
  * <p>The database is configured with the environment variables {@code TEST_DB_URL},
  * {@code TEST_DB_USER} and {@code TEST_DB_PASSWORD}; when one of them is missing, all
- * tests are skipped. The schema from {@code database/schema.sql} must have been applied
- * to that database beforehand.</p>
+ * tests are skipped. Before the tests, {@code database/schema.sql} is applied to that
+ * database; the script is idempotent, so existing tables and data are kept.</p>
  *
  * <p>Each test works with a uniquely named user and role, which are deleted after the test,
  * so the tests do not interfere with existing data.</p>
@@ -44,6 +48,9 @@ class UserDAOPostgreSQLTest {
     private static String dbUser;
     private static String dbPassword;
 
+    /** Schema script, relative to the project root (Maven's working directory for tests). */
+    private static final Path SCHEMA = Path.of("database", "schema.sql");
+
     private ConnectionProvider connectionProvider;
     private PostgreSQLDAOFactory factory;
     private UserDAO userDAO;
@@ -53,15 +60,27 @@ class UserDAOPostgreSQLTest {
     private Role testRole;
 
     /**
-     * Reads the test database settings and skips all tests if they are not provided.
+     * Reads the test database settings, skips all tests if they are not provided, then
+     * applies the schema script to the test database.
+     *
+     * @throws IOException  if the schema script cannot be read
+     * @throws SQLException if the schema script fails
      */
     @BeforeAll
-    static void readDatabaseSettings() {
+    static void prepareDatabase() throws IOException, SQLException {
         url = System.getenv("TEST_DB_URL");
         dbUser = System.getenv("TEST_DB_USER");
         dbPassword = System.getenv("TEST_DB_PASSWORD");
         assumeTrue(url != null && dbUser != null && dbPassword != null,
                 "TEST_DB_URL, TEST_DB_USER and TEST_DB_PASSWORD are not all set: skipping database tests");
+
+        // A plain Statement is acceptable here: the SQL comes from a versioned file, not from
+        // user input. The PostgreSQL driver runs the multi-statement script in one call.
+        String script = Files.readString(SCHEMA);
+        try (Connection connection = new ConnectionProvider(url, dbUser, dbPassword).getConnection();
+             Statement statement = connection.createStatement()) {
+            statement.execute(script);
+        }
     }
 
     /**
@@ -124,8 +143,9 @@ class UserDAOPostgreSQLTest {
 
     @Test
     void saveWithUnknownRoleThrowsAndLeavesNothingInDatabase() throws SQLException {
-        // SERIAL ids are always positive, so -1 never matches an existing role.
-        Role unknownRole = new Role(-1, "JUNIT_UNKNOWN_ROLE", new Permission[]{Permission.VIEW});
+        // Positive id that no SERIAL value will reach in a test database: passes the id check,
+        // then violates the foreign key on user_roles after the user row has been inserted.
+        Role unknownRole = new Role(Integer.MAX_VALUE, "JUNIT_UNKNOWN_ROLE", new Permission[]{Permission.VIEW});
         User user = new User(0, testUsername, "$2a$10$fakeHashForTestsOnly", "JUnit User",
                 Set.of(testRole, unknownRole));
 
@@ -134,6 +154,16 @@ class UserDAOPostgreSQLTest {
         assertEquals(0, user.getId(), "the id must not be set when save fails");
         assertFalse(userDAO.findByUsername(testUsername).isPresent());
         assertEquals(0, countUserRolesOf(testRole), "no role link must remain after rollback");
+    }
+
+    @Test
+    void saveWithRoleWithoutIdThrowsAndLeavesNothingInDatabase() {
+        Role roleWithoutId = new Role(0, testRoleName, new Permission[]{Permission.VIEW});
+        User user = new User(0, testUsername, "$2a$10$fakeHashForTestsOnly", "JUnit User", Set.of(roleWithoutId));
+
+        assertThrows(DataAccessException.class, () -> userDAO.save(user));
+
+        assertFalse(userDAO.findByUsername(testUsername).isPresent());
     }
 
     @Test
