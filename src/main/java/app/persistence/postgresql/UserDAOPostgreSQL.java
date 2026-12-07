@@ -151,17 +151,26 @@ public class UserDAOPostgreSQL implements UserDAO {
      * {@inheritDoc}
      *
      * <p>Runs in a single transaction: the row in {@code users} and the rows in
-     * {@code user_roles} are committed together, or rolled back together on any error.
-     * Each role is referenced by {@link Role#getId()}.</p>
+     * {@code user_roles} are committed together, or rolled back together on any error.</p>
+     *
+     * <p>Each role is referenced by {@link Role#getId()} (its name is ignored), so the roles
+     * must have been loaded from the database. A role without id is rejected before any
+     * write; a role whose id does not exist makes the transaction roll back.</p>
      *
      * @param user the user to insert, must not be {@code null}
      * @throws NullPointerException if {@code user} is {@code null}
-     * @throws DataAccessException  if the insertion fails (duplicate username, unknown role,
-     *                              constraint violation, connection error...)
+     * @throws DataAccessException  if a role has no id, or if the insertion fails (duplicate
+     *                              username, unknown role, constraint violation, connection error...)
      */
     @Override
     public void save(User user) {
         Objects.requireNonNull(user, "user must not be null");
+        for (Role role : user.getRoles()) {
+            if (role.getId() <= 0) {
+                throw new DataAccessException("Role '" + role.getName()
+                        + "' has no id: roles must be loaded from the database before saving a user");
+            }
+        }
         try (Connection connection = connectionProvider.getConnection()) {
             connection.setAutoCommit(false);
             try {
@@ -212,8 +221,6 @@ public class UserDAOPostgreSQL implements UserDAO {
         if (roles.isEmpty()) {
             return;
         }
-        // TODO(team): roles are referenced by id, so callers must pass roles loaded from the
-        // database. Confirm with the business layer, or add a lookup by role name if needed.
         try (PreparedStatement statement = connection.prepareStatement(INSERT_USER_ROLE)) {
             for (Role role : roles) {
                 statement.setInt(1, userId);
