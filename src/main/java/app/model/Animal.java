@@ -1,7 +1,11 @@
 package app.model;
 
-import java.util.Date;
+import java.time.LocalDate;
 
+/**
+ * Animal hosted by the shelter. Base class of the animal hierarchy, holding the
+ * identity, health and life-cycle dates common to all animals.
+ */
 public abstract class Animal {
 
     public int id;
@@ -10,11 +14,11 @@ public abstract class Animal {
 
     public Sex sex;
 
-    public Date birthDate;
+    public LocalDate birthDate;
 
-    public Date acquisitionDate;
+    public LocalDate acquisitionDate;
 
-    public Date deathDate;
+    public LocalDate deathDate;
 
     public boolean isPregnant;
 

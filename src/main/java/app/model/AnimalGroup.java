@@ -1,7 +1,11 @@
 package app.model;
 
-import java.util.Date;
+import java.time.LocalDate;
 
+/**
+ * Group of animals managed as a single unit (for example a litter or a colony),
+ * when tracking each individual separately is not practical.
+ */
 public class AnimalGroup extends Animal {
 
     public int numberOfAnimals;
@@ -10,7 +14,7 @@ public class AnimalGroup extends Animal {
 
     public String[] illnessList;
 
-    public Date acquisitionDate;
+    public LocalDate acquisitionDate;
 
     /**
      * Default constructor

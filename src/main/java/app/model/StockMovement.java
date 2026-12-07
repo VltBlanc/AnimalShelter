@@ -1,10 +1,13 @@
 package app.model;
 
-import java.util.Date;
+import java.time.LocalDate;
 
+/**
+ * Entry or exit of a quantity of an {@link InventoryItem} at a given date.
+ */
 public class StockMovement {
 
-    public Date date;
+    public LocalDate date;
 
     public MovementType type;
 

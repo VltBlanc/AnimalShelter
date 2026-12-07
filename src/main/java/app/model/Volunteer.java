@@ -1,5 +1,8 @@
 package app.model;
 
+/**
+ * Person who helps the shelter. Base class of {@link Worker} and {@link FosterFamily}.
+ */
 public abstract class Volunteer {
 
     public int id;

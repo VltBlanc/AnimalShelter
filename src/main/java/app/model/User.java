@@ -20,6 +20,7 @@ public class User {
     private String username;
     private String passwordHash;
     private String fullName;
+    private String email;
     private Set<Role> roles = new HashSet<>();
 
     /**
@@ -115,6 +116,24 @@ public class User {
      */
     public void setFullName(String fullName) {
         this.fullName = fullName;
+    }
+
+    /**
+     * Returns the e-mail address of the user.
+     *
+     * @return the e-mail address, possibly {@code null}
+     */
+    public String getEmail() {
+        return email;
+    }
+
+    /**
+     * Sets the e-mail address of the user.
+     *
+     * @param email the e-mail address
+     */
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     /**

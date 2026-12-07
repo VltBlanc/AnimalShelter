@@ -1,10 +1,13 @@
 package app.model;
 
-import java.util.Date;
+import java.time.LocalDate;
 
+/**
+ * Single occurrence of a {@link Task} on a given date, with its completion status.
+ */
 public class TaskOccurrence {
 
-    public Date date;
+    public LocalDate date;
 
     public boolean completed;
 

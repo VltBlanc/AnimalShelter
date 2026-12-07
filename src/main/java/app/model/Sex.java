@@ -1,5 +1,8 @@
 package app.model;
 
+/**
+ * Sex of an {@link Animal}, including its sterilisation status when relevant.
+ */
 public enum Sex {
 
     MALE,

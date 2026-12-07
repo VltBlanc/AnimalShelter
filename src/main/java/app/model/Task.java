@@ -1,7 +1,12 @@
 package app.model;
 
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
+/**
+ * Job to be done by the shelter staff, either once or weekly on the selected
+ * {@code weekdays}, between {@code startDate} and {@code endDate}.
+ */
 public class Task {
 
     public int id;
@@ -10,16 +15,17 @@ public class Task {
 
     public String description;
 
-    public Date startDate;
+    public LocalDate startDate;
 
-    public Time time;
+    public LocalTime time;
 
     public RecurrenceType recurrence;
 
-    public Date endDate;
+    public LocalDate endDate;
 
     public boolean isSeniorTask;
 
+    // TODO(team): define the day order of weekdays (7 entries, starting on Monday?).
     public boolean[] weekdays;
 
     /**

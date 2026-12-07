@@ -1,5 +1,9 @@
 package app.model;
 
+/**
+ * Person or household that adopts, or applies to adopt, an animal from the shelter.
+ * {@code trusted} marks adopters already known and approved by the shelter.
+ */
 public class Adopter {
 
     public int id;

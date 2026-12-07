@@ -1,5 +1,9 @@
 package app.model;
 
+/**
+ * Animal species, with reference values (average weight, life span, senior age)
+ * used to monitor the animals of that species.
+ */
 public class Species {
 
     public int id;

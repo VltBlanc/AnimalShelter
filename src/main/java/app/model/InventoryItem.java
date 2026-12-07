@@ -1,7 +1,11 @@
 package app.model;
 
-import java.util.Date;
+import java.time.LocalDate;
 
+/**
+ * Item kept in the shelter stock (food, medicine, supplies). An alert is expected
+ * when {@code quantity} falls below {@code threshold}.
+ */
 public class InventoryItem {
 
     public int id;
@@ -16,7 +20,7 @@ public class InventoryItem {
 
     public int threshold;
 
-    public Date expiryDate;
+    public LocalDate expiryDate;
 
     /**
      * Default constructor
