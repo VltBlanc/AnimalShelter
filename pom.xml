@@ -18,7 +18,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <javafx.version>21.0.2</javafx.version>
         <junit.version>5.10.2</junit.version>
-        <postgresql.version>42.7.3</postgresql.version>
+        <postgresql.version>42.7.15</postgresql.version>
     </properties>
 
     <!-- 3. DÉPENDANCES -->
@@ -76,6 +76,9 @@
                 <configuration>
                     <!-- nom du module / classe principale -->
                     <mainClass>login.app/app.AppLauncher</mainClass>
+                    <options>
+                        <option>--enable-native-access=javafx.graphics</option>
+                    </options>
                 </configuration>
             </plugin>
 
