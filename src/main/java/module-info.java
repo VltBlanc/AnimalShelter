@@ -21,7 +21,7 @@ module login.app {
     // exports app.persistence;            // Hugo
     // exports app.persistence.dao;        // Hugo
     // exports app.persistence.factory;    // Hugo
-    // exports app.persistence.jdbc;       // Hugo
+    // exports app.persistence.postgresql;       // Hugo
 
     // ---- Accès par réflexion ----
     opens app.ui to javafx.fxml;   // LoginController et champs @FXML
