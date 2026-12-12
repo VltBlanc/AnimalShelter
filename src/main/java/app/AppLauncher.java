@@ -1,5 +1,6 @@
 package app;
 
+import app.ui.LoginFrame;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -23,6 +24,7 @@ public class AppLauncher extends Application {
      * @param args arguments de la ligne de commande
      */
     public static void main(String[] args) {
-        launch(args);
+        Application.launch(LoginFrame.class, args);
+        //launch(args);
     }
 }
