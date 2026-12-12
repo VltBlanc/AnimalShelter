@@ -5,7 +5,7 @@ module login.app {
     requires javafx.fxml;          // chargement de login.fxml
     requires java.sql;             // API JDBC (standard Java)
     requires org.postgresql.jdbc;  // driver JDBC PostgreSQL (module automatique)
-    requires jbcrypt;              // BCrypt (module automatique)
+    requires spring.security.crypto;
 
     // ---- Packages exportés (nécessaire aussi pour la Javadoc) ----
     exports app;
