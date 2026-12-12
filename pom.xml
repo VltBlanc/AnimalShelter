@@ -1,24 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <!-- 1. IDENTITÉ DU PROJET -->
-    <groupId>edu.projet</groupId>
-    <artifactId>login-app</artifactId>
-    <version>1.0.0</version>
+    <groupId>app</groupId>
+    <artifactId>animal-shelter-login</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
     <packaging>jar</packaging>
     <name>Login Prototype</name>
     <description>Prototype d'architecture en couches : UI JavaFX, métier, persistance JDBC</description>
 
     <!-- 2. PROPRIÉTÉS (versions centralisées) -->
     <properties>
-        <maven.compiler.release>17</maven.compiler.release>
+        <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <javafx.version>21.0.2</javafx.version>
-        <junit.version>5.10.2</junit.version>
+        <javafx.version>21.0.13</javafx.version>
+        <junit.version>5.11.3</junit.version>
         <postgresql.version>42.7.15</postgresql.version>
+        <spring-security-crypto.version>7.2.0</spring-security-crypto.version>
+        <!-- Module / classe principale (voir module-info.java) -->
+        <main.class>login.app/app.AppLauncher</main.class>
     </properties>
 
     <!-- 3. DÉPENDANCES -->
@@ -35,18 +38,24 @@
             <version>${javafx.version}</version>
         </dependency>
 
+        <!-- Couche sécurité : fournit BCryptPasswordEncoder -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+            <version>${spring-security-crypto.version}</version>
+        </dependency>
+        <!-- Requis à l'exécution par BCryptPasswordEncoder (non déclaré par spring-security-crypto) -->
+        <dependency>
+            <groupId>commons-logging</groupId>
+            <artifactId>commons-logging</artifactId>
+            <version>1.4.0</version>
+        </dependency>
+
         <!-- Couche persistance : driver JDBC PostgreSQL -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <version>${postgresql.version}</version>
-        </dependency>
-
-        <!-- Couche sécurité : hachage BCrypt -->
-        <dependency>
-            <groupId>org.mindrot</groupId>
-            <artifactId>jbcrypt</artifactId>
-            <version>0.4</version>
         </dependency>
 
         <!-- Tests unitaires -->
@@ -61,7 +70,7 @@
     <!-- 4. BUILD : PLUGINS -->
     <build>
         <plugins>
-            <!-- Compilation (Java 17, module-info.java pris en compte) -->
+            <!-- Compilation (module-info.java pris en compte) -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -74,8 +83,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <!-- nom du module / classe principale -->
-                    <mainClass>login.app/app.AppLauncher</mainClass>
+                    <mainClass>${main.class}</mainClass>
                     <options>
                         <option>--enable-native-access=javafx.graphics</option>
                     </options>
@@ -86,7 +94,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.2.5</version>
+                <version>3.5.4</version>
             </plugin>
 
             <!-- Javadoc : mvn javadoc:javadoc  ->  target/site/apidocs/index.html -->
