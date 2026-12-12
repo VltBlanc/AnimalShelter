@@ -10,10 +10,15 @@ import java.io.IOException;
 import java.net.URL;
 
 /**
- * Point d'entrée de l'application.
+ * UI class for the login window
+ * @author emie
  */
 public class LoginFrame extends Application {
 
+    /**
+     * Sets up the login window when LoginFrame.launch() is used
+     * @param stage is where in javaFX everything is going to appear
+     */
     @Override
     public void start(Stage stage) {
         URL fxml = getClass().getResource("/app/ui/login.fxml");
@@ -28,17 +33,6 @@ public class LoginFrame extends Application {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-
-        //stage.setScene(new Scene(new Label("Vous savez dans l'ia, il y a le training set et le test set"), 320, 120));
-
     }
 
-    /**
-     * Lance l'application JavaFX.
-     *
-     * @param args arguments de la ligne de commande
-     */
-    public static void main(String[] args) {
-        launch(args);
-    }
 }

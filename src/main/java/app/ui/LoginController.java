@@ -10,6 +10,10 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+/**
+ * UI class for the controller of the  login window
+ * @author emie
+ */
 
 public class LoginController {
 
@@ -22,7 +26,9 @@ public class LoginController {
     public void setLoginFacade(LoginFacade facade) {
         this.loginFacade = facade;
     } */
-
+    /**
+     * What happens when 'login' is clicked
+     */
     @FXML
     private void onLoginClicked() {
         errorLabel.setText("");
@@ -44,6 +50,9 @@ public class LoginController {
 
     //private void showWelcome(UserDTO user) throws IOException {
     //Il faudra qu'il s'adapte au user en vrai donc voilà
+    /**
+     * What happens after a successful login, temporary
+     */
     private void showWelcome() throws IOException {
 
         Stage stage = (Stage) usernameField.getScene().getWindow();
