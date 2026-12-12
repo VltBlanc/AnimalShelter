@@ -12,8 +12,8 @@ module login.app {
 
     // Un package vide fait échouer la compilation :
     // décommenter chaque ligne dès que le package contient une première classe.
-    // exports app.ui;                     // Emie
-    // exports app.dto;                    // Emie
+    exports app.ui;
+    exports app.dto;
     // exports app.business;               // Valentin
     // exports app.business.exception;     // Valentin
     // exports app.security;               // Valentin

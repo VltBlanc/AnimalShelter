@@ -21,7 +21,7 @@
         <postgresql.version>42.7.15</postgresql.version>
         <spring-security-crypto.version>7.2.0</spring-security-crypto.version>
         <!-- Module / classe principale (voir module-info.java) -->
-        <main.class>login.app/app.AppLauncher</main.class>
+        <main.class>login.app/app.LoginFrame</main.class>
     </properties>
 
     <!-- 3. DÉPENDANCES -->
