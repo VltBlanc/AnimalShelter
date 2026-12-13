@@ -33,9 +33,9 @@ public class LoginFrame extends Application {
         URL fxml = getClass().getResource("/app/ui/login.fxml");
         FXMLLoader loader = new FXMLLoader(fxml);
         try {
-            String url = "temporary";
-            String user = "temporary";
-            String dbPassword= "temporary";
+            String url = envOrDefault("DB_URL", "jdbc:postgresql://localhost:5432/animal_shelter");
+            String user = envOrDefault("DB_USER", "postgres");
+            String dbPassword = System.getenv().getOrDefault("DB_PASSWORD", "");
             ConnectionProvider connectionProvider = new ConnectionProvider(url, user, dbPassword);
             DAOFactory daoFactory = new PostgreSQLDAOFactory(connectionProvider);
             UserDAO userDAO = daoFactory.getUserDAO();
@@ -56,6 +56,11 @@ public class LoginFrame extends Application {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    private static String envOrDefault(String name, String defaultValue) {
+        String value = System.getenv(name);
+        return (value == null || value.isBlank()) ? defaultValue : value;
     }
 
 }

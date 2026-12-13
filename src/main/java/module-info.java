@@ -14,14 +14,13 @@ module login.app {
     // décommenter chaque ligne dès que le package contient une première classe.
     exports app.ui;
     exports app.dto;
-    // exports app.business;               // Valentin
-    // exports app.business.exception;     // Valentin
-    // exports app.security;               // Valentin
-    // exports app.model;                  // Hugo
-    // exports app.persistence;            // Hugo
-    // exports app.persistence.dao;        // Hugo
-    // exports app.persistence.factory;    // Hugo
-    // exports app.persistence.postgresql;       // Hugo
+    exports app.business;
+    exports app.business.exception;
+    exports app.security;
+    exports app.model;
+    exports app.persistence.dao;
+    exports app.persistence.factory;
+    exports app.persistence.postgresql;
 
     // ---- Accès par réflexion ----
     opens app.ui to javafx.fxml;   // LoginController et champs @FXML

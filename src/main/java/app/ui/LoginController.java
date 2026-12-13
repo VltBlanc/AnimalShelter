@@ -4,6 +4,7 @@ import app.business.LoginFacade;
 import app.business.exception.AuthenticationException;
 import app.dto.LoginRequest;
 import app.dto.UserDTO;
+import app.persistence.exception.DataAccessException;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -15,8 +16,6 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.List;
-import java.util.Set;
 
 /**
  * UI class for the controller of the  login window
@@ -42,23 +41,22 @@ public class LoginController {
     @FXML
     private void onLoginClicked() {
         errorLabel.setText("");
+        errorLabel.setVisible(false);
 
-        try{
-        LoginRequest loginReq= new LoginRequest(usernameField.getText(),passwordField.getText());
-            try {
-                // TODO: réactiver quand la base est prête
-                // UserDTO user = loginFacade.login(req);
-                // showWelcome(user);
-                showWelcome(new UserDTO(1, loginReq.username(), "Test", Set.of()));
-            } catch (/*AuthenticationException |*/ IOException e ) {
-                errorLabel.setText(e.getMessage());
-            }
+        try {
+            LoginRequest loginReq = new LoginRequest(usernameField.getText(), passwordField.getText());
+            UserDTO user = loginFacade.login(loginReq);
+            showWelcome(user);
+        } catch (IllegalArgumentException e) {
+            showError("Veuillez remplir tous les champs.");
+        } catch (AuthenticationException | DataAccessException | IOException e) {
+            showError(e.getMessage());
         }
-        catch (IllegalArgumentException e ){
-            errorLabel.setText("Veuillez remplir tous les champs.");
-            errorLabel.setVisible(true);
-            return;
-        }
+    }
+
+    private void showError(String message) {
+        errorLabel.setText(message);
+        errorLabel.setVisible(true);
     }
     /**
      * What happens after a successful login, temporary
