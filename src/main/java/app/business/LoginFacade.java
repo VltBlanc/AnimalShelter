@@ -14,6 +14,8 @@ public class LoginFacade {
     private final UserMapper mapper;
 
     /**
+     * Connects the authentication service to the DTO mapper.
+     *
      * @param manager the authentication service
      * @param mapper converts users to DTOs
      */
@@ -23,9 +25,12 @@ public class LoginFacade {
     }
 
     /**
+     * Authenticates the user and returns a DTO without the password hash.
+     *
      * @param request the credentials submitted by the UI
      * @return the authenticated user's data
      * @throws AuthenticationException if authentication is refused
+     * @throws app.persistence.exception.DataAccessException if the user lookup fails
      */
     public UserDTO login(LoginRequest request) throws AuthenticationException {
         User user = manager.authenticate(request.username(), request.password());

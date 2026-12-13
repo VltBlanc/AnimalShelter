@@ -6,6 +6,8 @@ package app.business.exception;
 public class AuthenticationException extends Exception {
 
     /**
+     * Creates an authentication failure with the supplied message.
+     *
      * @param message the error message
      */
     public AuthenticationException(String message) {

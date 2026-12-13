@@ -11,6 +11,8 @@ import java.util.Set;
 public class UserMapper {
 
     /**
+     * Copies the user ID, names and role membership into a {@link UserDTO}.
+     *
      * @param user the authenticated user
      * @return the user data needed by the UI
      */

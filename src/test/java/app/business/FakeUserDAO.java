@@ -12,6 +12,7 @@ import java.util.Optional;
  */
 class FakeUserDAO implements UserDAO {
 
+    /** Test users indexed by login name. */
     private final Map<String, User> users = new HashMap<>();
 
     @Override
@@ -19,6 +20,10 @@ class FakeUserDAO implements UserDAO {
         return Optional.ofNullable(users.get(username));
     }
 
+    /**
+     * Stores a test user, replacing any entry with the same username.
+     * @param user the test user to store
+     */
     @Override
     public void save(User user) {
         users.put(user.getUsername(), user);

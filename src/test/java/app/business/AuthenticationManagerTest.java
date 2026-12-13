@@ -22,6 +22,7 @@ class AuthenticationManagerTest {
     private AuthenticationManager manager;
     private User user;
 
+    /** Creates a fresh user with a role and a BCrypt password hash. */
     @BeforeEach
     void setUp() {
         FakeUserDAO dao = new FakeUserDAO();
@@ -36,6 +37,10 @@ class AuthenticationManagerTest {
         manager = new AuthenticationManager(dao, encoder);
     }
 
+    /**
+     * Verifies that valid credentials return the stored user.
+     * @throws AuthenticationException if valid credentials are unexpectedly rejected
+     */
     @Test
     void correctPasswordReturnsUser() throws AuthenticationException {
         User result = manager.authenticate("alice", "test123");
@@ -43,12 +48,14 @@ class AuthenticationManagerTest {
         assertSame(user, result);
     }
 
+    /** Verifies that an incorrect password is rejected. */
     @Test
     void wrongPasswordThrowsAuthenticationException() {
         assertThrows(AuthenticationException.class,
                 () -> manager.authenticate("alice", "wrong"));
     }
 
+    /** Verifies that an unknown username is rejected. */
     @Test
     void unknownUserThrowsAuthenticationException() {
         assertThrows(AuthenticationException.class,
