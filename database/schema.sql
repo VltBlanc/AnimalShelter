@@ -63,7 +63,7 @@ ON CONFLICT (role_id, permission) DO NOTHING;
 -- committing a real hash of a shared password.
 -- TODO(team): check the exact API of BCryptPasswordEncoder once the security package is merged.
 INSERT INTO users (username, password_hash, full_name)
-VALUES ('admin', 'REPLACE_WITH_BCRYPT_HASH', 'Administrator')
+VALUES ('admin', '$2a$10$MqHjIJRnOWRNN3ZuTOR3euDXXmVsuqtQuOlcep0kgh8ZlGIqYNOjO', 'Administrator')
 ON CONFLICT (username) DO NOTHING;
 
 INSERT INTO user_roles (user_id, role_id)

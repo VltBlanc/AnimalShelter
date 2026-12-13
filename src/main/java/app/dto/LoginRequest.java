@@ -1,5 +1,8 @@
 package app.dto;
-
+/**
+ * Record for the login sequence, goes from loginController to loginFacade
+ * @author emie
+ */
 public record LoginRequest(String username, String password) {
     public LoginRequest {
         if (username == null || username.isBlank()) {
