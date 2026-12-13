@@ -1,8 +1,12 @@
 package app.ui;
-//import app.business.LoginFacade;
+
+import app.business.LoginFacade;
+import app.business.exception.AuthenticationException;
 import app.dto.LoginRequest;
 import app.dto.UserDTO;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
@@ -10,6 +14,10 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.net.URL;
+import java.util.List;
+import java.util.Set;
+
 /**
  * UI class for the controller of the  login window
  * @author emie
@@ -21,11 +29,13 @@ public class LoginController {
     @FXML private PasswordField passwordField;
     @FXML private Label errorLabel;
 
-    //private LoginFacade loginFacade;
-    /*
+    private LoginFacade loginFacade;
+    /**
+     * Sets the loginFacade of the loginController
+     */
     public void setLoginFacade(LoginFacade facade) {
         this.loginFacade = facade;
-    } */
+    }
     /**
      * What happens when 'login' is clicked
      */
@@ -35,28 +45,31 @@ public class LoginController {
 
         try{
         LoginRequest loginReq= new LoginRequest(usernameField.getText(),passwordField.getText());
+            try {
+                // TODO: réactiver quand la base est prête
+                // UserDTO user = loginFacade.login(req);
+                // showWelcome(user);
+                showWelcome(new UserDTO(1, loginReq.username(), "Test", Set.of()));
+            } catch (/*AuthenticationException |*/ IOException e ) {
+                errorLabel.setText(e.getMessage());
+            }
         }
-        catch (IllegalArgumentException e){
+        catch (IllegalArgumentException e ){
             errorLabel.setText("Veuillez remplir tous les champs.");
             errorLabel.setVisible(true);
             return;
         }
-        try {
-            showWelcome();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
     }
-
-    //private void showWelcome(UserDTO user) throws IOException {
-    //Il faudra qu'il s'adapte au user en vrai donc voilà
     /**
      * What happens after a successful login, temporary
      */
-    private void showWelcome() throws IOException {
+    private void showWelcome(UserDTO user) throws IOException {
+        URL fxml = getClass().getResource("/app/ui/welcome.fxml");
+        Parent welcomeFxml = FXMLLoader.load(fxml);
 
         Stage stage = (Stage) usernameField.getScene().getWindow();
-        stage.setTitle("Animal Shelter – Welcome");
-        stage.setScene(new Scene(new Label("Vous savez dans l'ia, il y a le training set et le test set"), 320, 120));
+        stage.setTitle("Animal Shelter – Welcome " + user.username());
+        stage.setScene(new Scene(welcomeFxml, 400, 300));
     }
+
 }

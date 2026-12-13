@@ -1,5 +1,14 @@
 package app.ui;
 
+import app.business.AuthenticationManager;
+import app.business.LoginFacade;
+import app.business.UserMapper;
+import app.persistence.dao.UserDAO;
+import app.persistence.factory.DAOFactory;
+import app.persistence.postgresql.ConnectionProvider;
+import app.persistence.postgresql.PostgreSQLDAOFactory;
+import app.security.BCryptPasswordEncoder;
+import app.security.PasswordEncoder;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -24,8 +33,22 @@ public class LoginFrame extends Application {
         URL fxml = getClass().getResource("/app/ui/login.fxml");
         FXMLLoader loader = new FXMLLoader(fxml);
         try {
-            Parent log = loader.load(fxml);
+            String url = "temporary";
+            String user = "temporary";
+            String dbPassword= "temporary";
+            ConnectionProvider connectionProvider = new ConnectionProvider(url, user, dbPassword);
+            DAOFactory daoFactory = new PostgreSQLDAOFactory(connectionProvider);
+            UserDAO userDAO = daoFactory.getUserDAO();
+
+            PasswordEncoder encoder = new BCryptPasswordEncoder();
+
+            AuthenticationManager manager = new AuthenticationManager(userDAO, encoder);
+            UserMapper mapper = new UserMapper();
+            LoginFacade facade = new LoginFacade(manager, mapper);
+
+            Parent log = loader.load();
             LoginController controller = loader.getController();
+            controller.setLoginFacade(facade);
             stage.setTitle("Login Prototype");
             stage.setScene(new Scene(log, 500, 300));
             stage.setResizable(false);
