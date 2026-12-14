@@ -57,6 +57,7 @@ public class UserDAOPostgreSQL implements UserDAO {
     public UserDAOPostgreSQL(ConnectionProvider connectionProvider) {
         this.connectionProvider = Objects.requireNonNull(connectionProvider, "connectionProvider must not be null");
     }
+ 
 
     /**
      * {@inheritDoc}
