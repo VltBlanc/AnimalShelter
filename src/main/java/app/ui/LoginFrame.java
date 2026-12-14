@@ -5,8 +5,6 @@ import app.business.LoginFacade;
 import app.business.UserMapper;
 import app.persistence.dao.UserDAO;
 import app.persistence.factory.DAOFactory;
-import app.persistence.postgresql.ConnectionProvider;
-import app.persistence.postgresql.PostgreSQLDAOFactory;
 import app.security.BCryptPasswordEncoder;
 import app.security.PasswordEncoder;
 import javafx.application.Application;
@@ -33,11 +31,7 @@ public class LoginFrame extends Application {
         URL fxml = getClass().getResource("/app/ui/login.fxml");
         FXMLLoader loader = new FXMLLoader(fxml);
         try {
-            String url = envOrDefault("DB_URL", "jdbc:postgresql://localhost:5432/animal_shelter");
-            String user = envOrDefault("DB_USER", "postgres");
-            String dbPassword = System.getenv().getOrDefault("DB_PASSWORD", "");
-            ConnectionProvider connectionProvider = new ConnectionProvider(url, user, dbPassword);
-            DAOFactory daoFactory = new PostgreSQLDAOFactory(connectionProvider);
+            DAOFactory daoFactory = DAOFactory.getDAOFactory(DAOFactory.Type.POSTGRESQL);
             UserDAO userDAO = daoFactory.getUserDAO();
 
             PasswordEncoder encoder = new BCryptPasswordEncoder();
@@ -56,11 +50,6 @@ public class LoginFrame extends Application {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-    }
-
-    private static String envOrDefault(String name, String defaultValue) {
-        String value = System.getenv(name);
-        return (value == null || value.isBlank()) ? defaultValue : value;
     }
 
 }

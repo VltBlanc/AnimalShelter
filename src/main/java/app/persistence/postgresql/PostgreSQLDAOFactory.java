@@ -10,8 +10,14 @@ import java.util.Objects;
  *
  * <p>Usage example:</p>
  * <pre>{@code
- * DAOFactory factory = new PostgreSQLDAOFactory(new ConnectionProvider(url, user, password));
+ * DAOFactory factory = DAOFactory.getDAOFactory(DAOFactory.Type.POSTGRESQL);
  * UserDAO userDAO = factory.getUserDAO();
+ * }</pre>
+ *
+ * <p>The public constructor remains available to supply explicit settings, for example in
+ * integration tests:</p>
+ * <pre>{@code
+ * DAOFactory factory = new PostgreSQLDAOFactory(new ConnectionProvider(url, user, password));
  * }</pre>
  */
 public class PostgreSQLDAOFactory extends DAOFactory {
@@ -26,6 +32,34 @@ public class PostgreSQLDAOFactory extends DAOFactory {
      */
     public PostgreSQLDAOFactory(ConnectionProvider connectionProvider) {
         this.connectionProvider = Objects.requireNonNull(connectionProvider, "connectionProvider must not be null");
+    }
+
+    /**
+     * Creates a factory configured from the environment variables {@code DB_URL},
+     * {@code DB_USER} and {@code DB_PASSWORD}, with local defaults when they are not set.
+     *
+     * <p>Called by {@link DAOFactory#getDAOFactory(DAOFactory.Type)}; application code
+     * should go through that method rather than calling this one directly.</p>
+     *
+     * @return a new factory for the configured database
+     */
+    public static PostgreSQLDAOFactory fromEnvironment() {
+        String url = envOrDefault("DB_URL", "jdbc:postgresql://localhost:5432/animal_shelter");
+        String user = envOrDefault("DB_USER", "postgres");
+        String password = envOrDefault("DB_PASSWORD", "");
+        return new PostgreSQLDAOFactory(new ConnectionProvider(url, user, password));
+    }
+
+    /**
+     * Reads an environment variable, falling back to a default when it is missing or blank.
+     *
+     * @param name         name of the variable
+     * @param defaultValue value used when the variable is not set
+     * @return the value of the variable, or {@code defaultValue}
+     */
+    private static String envOrDefault(String name, String defaultValue) {
+        String value = System.getenv(name);
+        return (value == null || value.isBlank()) ? defaultValue : value;
     }
 
     /**

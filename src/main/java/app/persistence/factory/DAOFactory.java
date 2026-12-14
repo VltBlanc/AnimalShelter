@@ -1,30 +1,73 @@
 package app.persistence.factory;
 
 import app.persistence.dao.UserDAO;
+import app.persistence.postgresql.PostgreSQLDAOFactory;
+
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * Abstract Factory giving access to the DAOs of one storage technology.
  *
- * <p>Each concrete subclass (for example {@code PostgreSQLDAOFactory}) creates the DAOs
- * for its technology. The business layer only knows this class and the DAO interfaces,
- * so the technology can be swapped without changing business code.</p>
+ * <p>The static method {@link #getDAOFactory(Type)} is the single entry point: it creates
+ * the concrete factory matching the requested technology (for example
+ * {@link PostgreSQLDAOFactory}). The business layer only knows this class and the DAO
+ * interfaces, so the technology can be swapped by changing the {@link Type} only.</p>
  *
- * <p><b>Singleton per factory:</b> each factory hands out a single {@link UserDAO} instance.
- * It is created lazily on the first call to {@link #getUserDAO()}, then the same instance
- * is returned on every later call. The method is {@code synchronized} so that two threads
- * calling it at the same time cannot create two instances.</p>
+ * <p>Usage example:</p>
+ * <pre>{@code
+ * DAOFactory factory = DAOFactory.getDAOFactory(DAOFactory.Type.POSTGRESQL);
+ * UserDAO userDAO = factory.getUserDAO();
+ * }</pre>
+ *
+ * <p><b>Single instances:</b> {@link #getDAOFactory(Type)} returns the same factory for a
+ * given type on every call, and each factory hands out a single {@link UserDAO} instance,
+ * created lazily on the first call to {@link #getUserDAO()}. Both methods are
+ * {@code synchronized} so that two threads cannot create two instances.</p>
  *
  * <p><b>Why {@link #createUserDAO()} is not called in the constructor:</b> when the
  * constructor of this class runs, the subclass constructor has not run yet, so the
  * subclass fields (such as its connection provider) are still {@code null}. Calling an
- * overridable method from here would therefore build a DAO from uninitialised state.
- * Lazy creation in {@link #getUserDAO()} avoids this problem and also avoids creating
- * DAOs that are never used.</p>
+ * overridable method from here would therefore build a DAO from uninitialised state.</p>
  */
 public abstract class DAOFactory {
 
+    /** Storage technologies for which a concrete factory exists. */
+    public enum Type {
+        /** PostgreSQL database, configured through environment variables. */
+        POSTGRESQL
+    }
+
+    /** The concrete factories already created, one per type. */
+    private static final Map<Type, DAOFactory> FACTORIES = new EnumMap<>(Type.class);
+
     /** The unique UserDAO of this factory, created on first use. */
     private UserDAO userDAO;
+
+    /**
+     * Returns the concrete factory for the given technology, creating it on the first call.
+     *
+     * @param type the storage technology, must not be {@code null}
+     * @return the same factory instance on every call with the same type
+     * @throws NullPointerException if {@code type} is {@code null}
+     */
+    public static synchronized DAOFactory getDAOFactory(Type type) {
+        Objects.requireNonNull(type, "type must not be null");
+        return FACTORIES.computeIfAbsent(type, DAOFactory::createFactory);
+    }
+
+    /**
+     * Creates the concrete factory of a technology. Add a case here for each new technology.
+     *
+     * @param type the storage technology
+     * @return a new concrete factory
+     */
+    private static DAOFactory createFactory(Type type) {
+        return switch (type) {
+            case POSTGRESQL -> PostgreSQLDAOFactory.fromEnvironment();
+        };
+    }
 
     /**
      * Returns the unique {@link UserDAO} of this factory, creating it on the first call.
