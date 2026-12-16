@@ -1,5 +1,6 @@
 package app.persistence.factory;
 
+import app.business.LoginFacade;
 import app.persistence.dao.UserDAO;
 import app.persistence.postgresql.PostgreSQLDAOFactory;
 
@@ -44,6 +45,12 @@ public abstract class DAOFactory {
 
     /** The unique UserDAO of this factory, created on first use. */
     private UserDAO userDAO;
+
+    /**
+     * Returns the facade to use with the factory
+     */
+    public abstract LoginFacade getFacade();
+
 
     /**
      * Returns the concrete factory for the given technology, creating it on the first call.

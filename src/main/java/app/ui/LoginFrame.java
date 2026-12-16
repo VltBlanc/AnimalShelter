@@ -32,13 +32,7 @@ public class LoginFrame extends Application {
         FXMLLoader loader = new FXMLLoader(fxml);
         try {
             DAOFactory daoFactory = DAOFactory.getDAOFactory(DAOFactory.Type.POSTGRESQL);
-            UserDAO userDAO = daoFactory.getUserDAO();
-
-            PasswordEncoder encoder = new BCryptPasswordEncoder();
-
-            AuthenticationManager manager = new AuthenticationManager(userDAO, encoder);
-            UserMapper mapper = new UserMapper();
-            LoginFacade facade = new LoginFacade(manager, mapper);
+            LoginFacade facade = daoFactory.getFacade();
 
             Parent log = loader.load();
             LoginController controller = loader.getController();
