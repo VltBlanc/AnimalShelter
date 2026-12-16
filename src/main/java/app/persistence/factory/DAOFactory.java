@@ -93,4 +93,7 @@ public abstract class DAOFactory {
      * @return a new, non-{@code null} {@link UserDAO}
      */
     protected abstract UserDAO createUserDAO();
+    // In the future, if more DAOs are added, add abstract methods here:
+    // public synchronized XxxDAO getXxxDAO() { ... }
+    // protected abstract XxxDAO createXxxDAO();
 }
