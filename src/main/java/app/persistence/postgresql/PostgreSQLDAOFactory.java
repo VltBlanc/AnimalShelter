@@ -1,7 +1,12 @@
 package app.persistence.postgresql;
 
+import app.business.AuthenticationManager;
+import app.business.LoginFacade;
+import app.business.UserMapper;
 import app.persistence.dao.UserDAO;
 import app.persistence.factory.DAOFactory;
+import app.security.BCryptPasswordEncoder;
+import app.security.PasswordEncoder;
 
 import java.util.Objects;
 
@@ -23,6 +28,7 @@ import java.util.Objects;
 public class PostgreSQLDAOFactory extends DAOFactory {
 
     private final ConnectionProvider connectionProvider;
+    private final LoginFacade facade;
 
     /**
      * Creates a factory whose DAOs use the given connection provider.
@@ -32,6 +38,16 @@ public class PostgreSQLDAOFactory extends DAOFactory {
      */
     public PostgreSQLDAOFactory(ConnectionProvider connectionProvider) {
         this.connectionProvider = Objects.requireNonNull(connectionProvider, "connectionProvider must not be null");
+        PasswordEncoder encoder = new BCryptPasswordEncoder();
+        AuthenticationManager manager = new AuthenticationManager(this.getUserDAO(), encoder);
+        UserMapper mapper = new UserMapper();
+        this.facade = new LoginFacade(manager, mapper);
+    }
+    /**
+     * Returns the facade to use with the factory
+     */
+    public LoginFacade getFacade() {
+        return facade;
     }
 
     /**
